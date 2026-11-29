@@ -1,0 +1,107 @@
+---
+title: "Project Component 3 - Preliminary Analysis"
+author: "William Bentley"
+format: html
+---
+
+```{python}
+import sys
+sys.path.append("../data")
+from lin301 import *
+```
+
+## Plan For My Analysis
+
+* I want to examine in this project how Ducasse uses a combination of grammatical person and direct address throughout Les Chants de Maldoror, specifically in how he establishes and develops the narrators relationship with the reader. I am going to try to see what answrs I can gleam from two questions I have asked of myself. The first question is how do the frequency and distribution of first-person, second-person, and third-person pronouncs vary across the six chants? The second is how does the frequency and distribution of second-person forms associated with direct address change throughout the work? I expect the opening chat to contain a very high amount of second-person forms because the work establishes a relationship between the narrator and the reader explicitly and early on in the work. I also expect that the sixth chant will employ direct address differently, because it reflects on the chants before it and the narrators own relationship with the work.
+
+## Data Check
+
+```{python}
+import pandas as pd
+import matplotlib.pyplot as plt
+
+df = pd.read_csv("project2_bentley_william.csv")
+print("number of rows:", len(df))
+print("\nfirst five rows:")
+print(df.head())
+
+print("\nlast five rows:")
+print(df.tail())
+
+print("\ncolumn names:")
+print(df.columns.tolist())
+
+print("\nnumber of words in each chant:")
+print(df["chant"].value_counts())
+```
+
+* My component 2 csv file loaded into a pandas DataFRame. The dataset contains 80,776 rows, and each row represents an individual word token. The table has two columns, which are word and chant. word records the lowercase word tokens while chant indentifies the section from which each word comes from. I looked at the first and last rows and counted the number of tokens in each chant so that I could verify that the data loaded correctly. I kept the cleaning decisions I made from comonent. The text is already in lowercase, and the puncuation has already been removed. Apostrophe contrations are still a limitation because the original tokenization separates certain contracted pronouns from their verbs. When I interpret the final results I will consider this instead of treating every fragment as its own pronoun. 
+
+## Analysis 1: Grammatical Person 
+
+```{python}
+first_person = ["je", "j", "me", "moi", "nous"]
+second_person = ["tu", "te", "toi", "vous"]
+third_person = ["il", "elle", "ils", "elles", "on", "lui", "eux", "se", "soi"]
+df["is_first_person"] = df["word"].isin(first_person)
+df["is_second_person"] = df["word"].isin(second_person)
+df["is_third_person"] = df["word"].isin(third_person)
+
+pronoun_counts = df.groupby("chant", sort=False)[["is_first_person", "is_second_person", "is_third_person"]].sum()
+print("pronoun counts by chant:")
+print(pronoun_counts)
+
+pronoun_rates = df.groupby("chant", sort=False)[["is_first_person", "is_second_person", "is_third_person"]].mean() * 1000
+print("\npronoun rates per 1,000 words:")
+print(pronoun_rates)
+```
+
+* I analyzed the distribution of first-person, second-person, ad third-person pronouns across the six chants. I created three Boolean columns so that I could identify the occurences of each grammatical person and group the results by each chant. I also calculated the rate of each pronoun category per 1,000 words to account for differences in the length of the chants. I found that according to both the pronoun counts by chant and rate per 1,000 words first-person pronouns were most prevalent in the first and fourth chants, while third-person and prevelant in the other fourt chants, while second-person did not end up being more prominent than first and third person in any of the six chants.
+
+## Analysis 2: Direct Address
+
+```{python}
+direct_address_forms = ["tu", "te", "toi", "vous", "ton", "ta", "tes", "votre", "vos"]
+df["is_direct_address"] = df["word"].isin(direct_address_forms)
+
+direct_address_counts = df[df["is_direct_address"]].groupby("chant", sort=False).size()
+print("direct address forms by chant:")
+print(direct_address_counts)
+
+direct_address_rates = df.groupby("chant", sort=False)["is_direct_address"].mean() * 1000
+print("\ndirect address forms per 1,000 words:")
+print(direct_address_rates)
+
+print("\nmost common direct address forms:")
+print(df[df["is_direct_address"]]["word"].value_counts())
+```
+
+* I decided to focus this analysis specifically on the forms that are associated with direct address. I created a Boolean column which identified second-person pronouns and possessive forms, which include tu, vous, ton, and votre. I then counted their occurences in each chant and then calculated their rates per 1,000 words in order to make comparisons between the different lengths of each chants. My results show that the second chant contains the highest count of these forms, at 446, while the first chant contains the highest rate per 1,000 words at 31.37. The third and fourth chants have the lowest count of these forms, both at 113, while the fourth has the lowest rate of these forms at 9.56. This suggests that the count of these forms and the way that they distributed differ heavily throughout the work are deciving, as the first may have a higher rate due to the establishment of the narrator but less overall forms, while the second may contain more but be ultimatley less frequently distributed.
+
+## Visulize
+
+```{python}
+pronoun_rates.columns = ["first person", "second person", "third person"]
+pronoun_rates.plot(kind="bar")
+
+plt.title("pronoun rates across the six chants")
+plt.xlabel("chant")
+plt.ylabel("pronouns per 1,000 words")
+plt.xticks(rotation=45)
+plt.show()
+```
+
+## Save Results
+
+```{python}
+df.to_csv("project3_bentley_william.csv", index=False, encoding="utf-8-sig")
+print("project 3 data saved")
+```
+
+## Interpretation
+
+* My two analyses show differences in the way that grammatical person and direct address are distributed throughout Les Chants de Maldoror. I think that the most significant finding is the way that the count of direct address forms in each chant does not match the rate of frequency of the same forms per 1,000 words. This does align with my expectation that the first chant would contain a very high amount of second-person forms, though it did not contain the most, which was surpising to me. I think the fact that the first chant is not as long as the second but still contains a high amount of forms and the highest rate compared to the longer second chant does point towards a particularly high concentration of direct address forms compared to the other sections though. I believed that the sixth chant would employ direct address differently, and the fact that the count is the second lowest compared to the fourth chant and the rate is the third lowest compared to the third and fourth chants suggests to me that perhaps the distribution of the direct address forms is handled differently, or is perhaps simply less prevelant. These results can't establish if every single instance of second-person expression is directed towards the reader specifically, and the separation of apostrophe contractions during the original cleaning process also limits the accuracy of my analysis. I want to analyze these patterns mor eclosely in the final project by looking at the usrrounding sentences in the original passages of the text, and distinguishing the use of direct address to the reader from othe ruses of second-person grammatical forms.
+
+## AI Disclosure
+
+* I used Ai to help generate my first person and direct address form sections to make sure I had a sufficient amount of words to use to conduct my analysis. I also used it autofill sections of code that I was already in the process of writing out such as the "plt.title("pronoun rates across the six chants") plt.xlabel("chant") plt.ylabel("pronouns per 1,000 words")plt.xticks(rotation=45) plt.show()" graph sections. I checked everything afterwards to make it matched my original code.
