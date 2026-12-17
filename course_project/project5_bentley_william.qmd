@@ -1,0 +1,188 @@
+---
+title: "Project Component 5 - Final Analysis"
+author: "William Bentley"
+format: html
+---
+
+# Pronouns and Direct Address in Les Chants de Maldoror
+
+# 1. Research Questions
+
+This project examines how Isidore Ducasse, better known by his pen name Comte de Lautréamont, uses grammatical person and forms associated with direct address throught his 19th century surrealist French prose poem "Les Chants de Maldoror".
+
+The work is known for its unusual narrative style, which is narrated by a voice that constantly shifts between personal reflection, descriptions of people and situations which resemble objective scenes with a narrator whose perception is distorted and unreliable, and direct address to the reader. These changes make it particularly interesting to exmaine how Ducasse use of grammatical person and direct address contirbutes to the relationship between a text and the reader.
+
+I asked two questions which would constitute the basis of my analysis. The first is how do the frequency and distribution of first-person, second-person, and third-person pronouns vary across the six chants? The second is how does the distribution of second-person forms typically associated with direct address change throughout the text? I originally expected that the opening chant would contain a very high amount of second-person forms because the first chant immediately establishes a relationship between the narrator and the reader using direct address. I also expected that the sixth chant would employ direct address differently, because it reflects on the chants before it and the narrators own relationship with the work.
+
+# 2. Data
+
+The dataset I used for this analysis consisted of the French text of *Les Chants de Maldoror*, which I obtained from Project Gutenberg using the original 1874 French-lamnguage edition. https://www.gutenberg.org/ebooks/12005.txt.utf-8
+
+The text is divided into six chants (sections). I processed the entire work into a word-level dataset, which contained 80,776 word tokens. A token is an individual occurence of a word in a text. Each row in the dataset represents a single word token. The dataset contains two columns, which are "word" (which reprsents the lowercase word token), and "chant" (which is the section in which that word is found). 
+
+# 3. Methods
+
+I used Python and pandas to analyze the distribution of grammatical person forms across the six chants. I converted the original text into lowercase word tokens and removed the punctuation. The dataset was then organized by chant, which allowed me to compare the frequency of different forms across the six chants. I then conducted two separate analyses, one for grammatical person and one for direct address. For the grammatical person analysis, I identifed selected first-person, second-person, and third-person pronouns and counted their occurences in each chant in order to calculate thier frequencies per 1,000 words. I was able to then compare the distribution of these forms while also paying attention to the different length of each chant. For the direct address analysis, I identified second-person forms typically associated with direct address, including second-person pronouns and possessive forms `tu`, `te`, `toi`, `vous`, `ton`, `ta`, `tes`, `votre`, and `vos`. I then compared both their total occurencs and their frequency per 1,000 words across the six chants.
+
+# 4. Analysis and Results
+
+# Analysis 1: Grammatical Person
+
+```{python}
+import pandas as pd
+import matplotlib.pyplot as plt
+
+# Load the clean the word-level dataset.
+df = pd.read_csv("project2_bentley_william.csv")
+
+# Identify the pronoun forms included in each category.
+first_person = ["je", "j", "me", "moi", "nous"]
+second_person = ["tu", "te", "toi", "vous"]
+third_person = ["il", "elle", "ils", "elles", "on",
+                "lui", "eux", "se", "soi"]
+
+# Mark each word according to its grammatical-person category.
+df["is_first_person"] = df["word"].isin(first_person)
+df["is_second_person"] = df["word"].isin(second_person)
+df["is_third_person"] = df["word"].isin(third_person)
+
+# Calculate the total occurrences of each category by chant.
+pronoun_counts = df.groupby(
+    "chant", sort=False
+)[["is_first_person", "is_second_person",
+   "is_third_person"]].sum()
+
+print("Pronoun counts by chant:")
+print(pronoun_counts)
+
+# Calculate frequencies per 1,000 words.
+pronoun_rates = df.groupby(
+    "chant", sort=False
+)[["is_first_person", "is_second_person",
+   "is_third_person"]].mean() * 1000
+
+print("\nPronoun rates per 1,000 words:")
+print(pronoun_rates)
+```
+
+I found that first-person pronouns were most prevalent in the first and fourth chants, while third-person pronouns were more prevalent in the other four chants. Second-person pronouns did not end up being more prominent than first and third person in any of the six chants, contrary to what I thought would be the case. The following chart visualizes the frequencies of the threee grammatical person categories across the six chants.
+
+```{python}
+# Give the chart its descriptive labels.
+pronoun_rates.columns = [
+    "First person",
+    "Second person",
+    "Third person"
+]
+
+# Visualize the existing pronoun-rate results.
+ax = pronoun_rates.plot(kind="bar", figsize=(9, 5))
+
+plt.title("Pronoun Rates Across the Six Chants")
+plt.xlabel("Chant")
+plt.ylabel("Pronouns per 1,000 words")
+plt.xticks(rotation=0)
+
+# Replace the original chant headings with Roman numerals.
+plt.xticks(
+    ticks=range(6),
+    labels=["I", "II", "III", "IV", "V", "VI"],
+    rotation=0)
+
+plt.tight_layout()
+
+# Saves the chart, which is avaliable on my website and in my summary.
+plt.savefig("pronoun_rates.png", dpi=200, bbox_inches="tight")
+plt.show()
+```
+
+
+**Figure 1.** Pronoun rates per 1,000 words across the six chants of *Les Chants de Maldoror*.
+
+# Analysis 2: Direct Address
+
+```{python}
+# Identify second-person and possessive forms associated
+# with direct address.
+direct_address_forms = [
+    "tu", "te", "toi", "vous",
+    "ton", "ta", "tes", "votre", "vos"
+]
+
+df["is_direct_address"] = df["word"].isin(
+    direct_address_forms
+)
+
+# Calculate the total number of these forms in each chant.
+direct_address_counts = df[
+    df["is_direct_address"]
+].groupby("chant", sort=False).size()
+
+print("Direct-address forms by chant:")
+print(direct_address_counts)
+
+# Calculate their frequencies per 1,000 words.
+direct_address_rates = df.groupby(
+    "chant", sort=False
+)["is_direct_address"].mean() * 1000
+
+print("\nDirect-address forms per 1,000 words:")
+print(direct_address_rates)
+
+# Identify the most common forms throughout the work.
+print("\nMost common direct-address forms:")
+print(
+    df[df["is_direct_address"]]["word"].value_counts()
+)
+```
+
+The results of this analysis show that the second chant contains the highest number of direct-address forms, with 446 counts. The third and fourth chants contain the lowest counts, at 113 each. The first chant has the highest freuqncy relative to its length, with 31.37 forms per 1,000 words. The fourth chant has the lowest frequency, with 9.56 forms per 1,000 words. This suggest that the total counts and frequencies of these forms relative to the lenght of each chant do not inherently correspond to one another, as shown by the second chant having the highest total count but not the highest frequency, and the first chant having the highest frequency but not the highest total count. The following chart visualizes the frequencies of these forms across the six chants.
+
+Direct-address forms by chant:
+chant
+CHANT PREMIER      403
+CHANT DEUXIÈME     446
+CHANT TROISIÈME    113
+CHANT QUATRIÈME    113
+CHANT CINQUIÈME    346
+CHANT SIXIÈME      187
+dtype: int64
+
+Direct-address forms per 1,000 words:
+chant
+CHANT PREMIER      31.374076
+CHANT DEUXIÈME     21.641031
+CHANT TROISIÈME    11.013645
+CHANT QUATRIÈME     9.558450
+CHANT CINQUIÈME    28.300344
+CHANT SIXIÈME      14.369141
+Name: is_direct_address, dtype: float64
+
+Most common direct-address forms:
+word
+tu       458
+vous     276
+te       218
+toi      156
+ton      132
+ta       129
+tes      119
+votre     72
+vos       48
+Name: count, dtype: int64
+
+# Discussion
+
+The results of my analysis show that the distribution of grammatical person and direct-address forms varies across the six chants of *Les Chants de Maldoror*. The results that I found the most revealing and distruptive of my expectations were the differences between the total number of direct-address forms and their frequency relative to each chant. I expected that the first chant would contain the highest number of these forms because it establishes the relationship between the reader and the narrator, but instead the results support the idea that the second chant contains the highest number of these forms, even thought the first chant contains the highest frequency of these forms relative to its length. The sixth chant also has an interesting result, which is that it has the second-lowest total number of direct-adress forms and a low frequncy when compared to the other chants, which suggests that the us eof these forms is less prominent in the final chant, which suggests that the direct-address forms could be being used differently compared to the previous chants, thought my results alone cannot establish why this is the case. I believe that these results are a good starting point for analyzing the way grammatical person can contirbute to the relationship between a voice in a text and its reader. 
+
+These methods and results do have limitations. The presence of second-person pronouns in a tet does not automatically mean that a narrator is directly addressing a reader. These forms can be use din dialouge, or when a narrator is addressing another character in a text. This means that my analysis identifies forms that are associated with direct address, but does not identify every instance of direct address to the reader. My original tokenization of the text also separated some French apostrophe contractions from their verbs, which can affect the identification of some pronoun forms, which results in less accuracy in my analysis. I believe that it would be better to use the surrounding sentences of second-person pronoun forms as context to determine between direct address of the reader and other uses of second person forms.  
+
+# Revisions
+
+- I changed the chant headings from their original French into Roman numerals ot make it easier for the reader to identify the sequence of sections in the work, though I kept the headings in the charts and the csv files just so that I could preserve the original headings to ensure that I did not alter the original text substantially for my analysis. 
+- I also revised all the spelling errors on the "Research" page of my website that I saw, as well as added new sections such as "What It Means" to accomodate for new revalations in what I noticed in my results. I also added links to my GitHub Repository and a link to my finished LaTeX document.
+- I fleshed out the rest of my LaTeX document so that it fully accounted for every aspect of my analysis, including a Dicussion section. I also improved formatting by adding paragraphs and updating my chart with the roman numeral chant headings, and I fixed a link to my rearch age which did not originally have a link to the report.
+
+# AI Disclosure
+
+I used ChatGPT to understand how to fix my links to my GitHub respository on my "research.html". I also used to it provide additionalcodeto correct my graph so that it read "Chant I, II, III" etc. All othe rcode was my own and I had written out the #Notes before hand after copying my code together so that I could just paste it into this qmd file. 
